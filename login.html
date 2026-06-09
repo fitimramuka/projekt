@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>SIERRA | Access Portal — Secure Authentication</title>
+    <!-- Google Fonts + Font Awesome (matching SIERRA core style) -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --jet-black: #000000;
+        --dark-purple: #4c1d95;
+        --light-purple: #a855f7;
+        --border-dim: #1e293b;
+        --glow-purple: rgba(168, 85, 247, 0.4);
+      }
+      body {
+        background-color: var(--jet-black);
+        color: #f8fafc;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+        background: radial-gradient(circle at 20% 30%, #a179dd, #000000 80%);
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .text-gradient {
+        background: linear-gradient(135deg, #a855f7 0%, #4c1d95 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      .btn-gradient {
+        background: linear-gradient(135deg, #a855f7 0%, #4c1d95 100%);
+        transition: all 0.2s ease;
+        border: none;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-gradient::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.4s ease;
+      }
+      .btn-gradient:hover::before {
+        left: 100%;
+      }
+      .btn-gradient:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid #334155;
+        color: #cbd5e1;
+        transition: all 0.2s;
+      }
+      .btn-outline:hover {
+        border-color: #a855f7;
+        background: rgba(168, 85, 247, 0.1);
+        color: white;
+      }
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+      /* Navbar - identical to other pages */
+      .navbar {
+        position: fixed;
+        width: 100%;
+        z-index: 100;
+        padding: 1rem 1.5rem;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(168, 85, 247, 0.15);
+      }
+      .nav-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 2.5rem;
+      }
+      .logo {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .logo-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        background: var(--light-purple);
+        border-radius: 9999px;
+        animation: subtlePulse 4s ease-in-out infinite;
+      }
+      @keyframes subtlePulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+      }
+      .nav-links {
+        display: none;
+        gap: 2rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: #94a3b8;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover,
+      .nav-links a.active-page {
+        color: white;
+      }
+      .nav-buttons {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .signin-btn {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #94a3b8;
+        background: none;
+        border: none;
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+      .signin-btn:hover {
+        color: white;
+      }
+      .secure-btn {
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        color: white;
+      }
+      /* Auth Section */
+      .auth-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7rem 1.5rem 4rem;
+      }
+      .auth-card {
+        max-width: 480px;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(16px);
+        border-radius: 1.75rem;
+        border: 1px solid rgba(168, 85, 247, 0.3);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+      }
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border-dim);
+      }
+      .tab-btn {
+        flex: 1;
+        padding: 1.2rem 0;
+        font-weight: 700;
+        font-size: 0.9rem;
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        transition: 0.2s;
+        letter-spacing: 0.5px;
+      }
+      .tab-btn i {
+        margin-right: 0.5rem;
+        font-size: 0.85rem;
+      }
+      .tab-btn.active {
+        color: white;
+        border-bottom: 2px solid #a855f7;
+        background: linear-gradient(
+          135deg,
+          rgba(168, 85, 247, 0.08),
+          rgba(76, 29, 149, 0.05)
+        );
+      }
+      .form-panel {
+        padding: 2rem 2rem 2rem;
+      }
+      .input-group {
+        margin-bottom: 1.4rem;
+      }
+      .input-group label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #94a3b8;
+        margin-bottom: 0.6rem;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .input-field {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid #1e293b;
+        border-radius: 0.75rem;
+        padding: 0.85rem 1rem;
+        color: #f1f5f9;
+        font-size: 0.9rem;
+        transition: 0.2s;
+        font-family: inherit;
+      }
+      .input-field:focus {
+        outline: none;
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+      }
+      .forgot-link {
+        text-align: right;
+        margin-top: -0.4rem;
+        margin-bottom: 1.5rem;
+      }
+      .forgot-link a {
+        font-size: 0.7rem;
+        color: #a855f7;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .auth-btn {
+        width: 100%;
+        padding: 0.85rem;
+        border-radius: 0.75rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        font-size: 0.7rem;
+        color: #475569;
+        margin: 1.8rem 0 1.4rem;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid #1e293b;
+      }
+      .divider::before {
+        margin-right: 0.8rem;
+      }
+      .divider::after {
+        margin-left: 0.8rem;
+      }
+      .social-row {
+        display: flex;
+        justify-content: center;
+        gap: 1.2rem;
+      }
+      .social-icon {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid #1e293b;
+        width: 2.8rem;
+        height: 2.8rem;
+        border-radius: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: 0.2s;
+        font-size: 1.2rem;
+      }
+      .social-icon:hover {
+        border-color: #a855f7;
+        color: #a855f7;
+        background: rgba(168, 85, 247, 0.1);
+        transform: translateY(-2px);
+      }
+      .switch-message {
+        text-align: center;
+        margin-top: 1.8rem;
+        font-size: 0.8rem;
+        color: #94a3b8;
+      }
+      .switch-message button {
+        background: none;
+        border: none;
+        color: #a855f7;
+        font-weight: 700;
+        cursor: pointer;
+        margin-left: 0.3rem;
+        font-size: 0.8rem;
+      }
+      .security-meta {
+        display: flex;
+        justify-content: center;
+        gap: 1.2rem;
+        margin-top: 1.5rem;
+        font-size: 0.65rem;
+        font-family: "JetBrains Mono", monospace;
+        color: #6b21a5;
+        border-top: 1px solid rgba(168, 85, 247, 0.15);
+        padding-top: 1.2rem;
+      }
+      .security-meta span i {
+        margin-right: 0.3rem;
+      }
+      .status-msg {
+        background: rgba(168, 85, 247, 0.12);
+        border-left: 3px solid #a855f7;
+        padding: 0.7rem;
+        border-radius: 0.6rem;
+        font-size: 0.75rem;
+        margin-bottom: 1.2rem;
+        text-align: center;
+        color: #c084fc;
+      }
+      .error-msg {
+        background: rgba(220, 38, 38, 0.12);
+        border-left-color: #ef4444;
+        color: #fca5a5;
+      }
+      .hidden {
+        display: none;
+      }
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+      }
+      .checkbox-group input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #a855f7;
+      }
+      .checkbox-group label {
+        margin: 0;
+        text-transform: none;
+        font-size: 0.75rem;
+        font-weight: 500;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: #94a3b8;
+      }
+      .checkbox-group a {
+        color: #a855f7;
+        text-decoration: none;
+      }
+      footer {
+        padding: 2rem 1.5rem;
+        border-top: 1px solid #0f172a;
+        text-align: center;
+        font-size: 0.7rem;
+        color: #475569;
+      }
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+      @keyframes fadeScale {
+        from {
+          opacity: 0;
+          transform: scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .auth-card {
+        animation: fadeScale 0.4s ease-out;
+      }
+      .input-field:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0px 1000px #0a0a0f inset;
+        -webkit-text-fill-color: #f1f5f9;
+        border-color: #a855f7;
+      }
+
+      @media (max-width: 767px) {
+        .navbar {
+          padding: 1rem 1rem;
+        }
+        .nav-inner {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 1rem;
+        }
+        .logo-area {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+        .nav-links {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.5rem;
+          width: 100%;
+          margin: 0;
+        }
+        .nav-links a {
+          width: auto;
+          padding: 0.45rem 0.75rem;
+          font-size: 0.95rem;
+        }
+        .nav-buttons {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.5rem;
+          width: 100%;
+        }
+        .btn-gradient,
+        .signin-btn,
+        .secure-btn {
+          flex: 1 1 calc(50% - 0.5rem);
+          min-width: 130px;
+          width: auto;
+          font-size: 0.95rem;
+        }
+        .auth-section,
+        footer,
+        .container {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+        .auth-card {
+          width: 100%;
+          padding: 1.5rem;
+        }
+        .tabs {
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        .auth-card .input-field,
+        .auth-card button {
+          width: 100%;
+        }
+        .section-title h2,
+        .page-hero h1 {
+          font-size: 2.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="logo-area">
+          <div class="logo">
+            <div class="logo-dot"></div>
+            SIERRA
+          </div>
+          <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="security.html">Security</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="contact.html">Contact</a>
+            <a href="api.html">API</a>
+          </div>
+        </div>
+        <div class="nav-buttons">
+          <button class="signin-btn" id="navSigninBtn">Sign In</button>
+          <button class="secure-btn btn-gradient" id="navSignupBtn">
+            Start Securing
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="auth-section">
+      <div class="auth-card">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLoginBtn">
+            <i class="fas fa-lock"></i> LOGIN
+          </button>
+          <button class="tab-btn" id="tabSignupBtn">
+            <i class="fas fa-user-plus"></i> SIGN UP
+          </button>
+        </div>
+
+        <!-- LOGIN PANEL -->
+        <div id="loginPanel" class="form-panel">
+          <div id="loginStatus" class="status-msg hidden"></div>
+          <form id="loginForm">
+            <div class="input-group">
+              <label><i class="fas fa-envelope"></i> EMAIL / IDENTIFIER</label>
+              <input
+                type="email"
+                class="input-field"
+                id="loginEmail"
+                placeholder="security@sierra.io"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label><i class="fas fa-key"></i> PASSWORD</label>
+              <input
+                type="password"
+                class="input-field"
+                id="loginPassword"
+                placeholder="··········"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <div class="forgot-link">
+              <a href="#" id="forgotPwdLink">Recover credentials</a>
+            </div>
+            <button type="submit" class="auth-btn btn-gradient">
+              <i class="fas fa-arrow-right-to-bracket"></i> Authenticate
+            </button>
+          </form>
+          <div class="divider">Federated access</div>
+          <div class="social-row">
+            <div class="social-icon" data-provider="sso">
+              <i class="fab fa-microsoft"></i>
+            </div>
+            <div class="social-icon" data-provider="google">
+              <i class="fab fa-google"></i>
+            </div>
+            <div class="social-icon" data-provider="okta">
+              <i class="fas fa-building"></i>
+            </div>
+            <div class="social-icon" data-provider="webauthn">
+              <i class="fas fa-fingerprint"></i>
+            </div>
+          </div>
+          <div class="switch-message">
+            No security profile?
+            <button id="switchToSignupBtn">Enroll now</button>
+          </div>
+          <div class="security-meta">
+            <span><i class="fas fa-shield-haltered"></i> Zero Trust</span>
+            <span><i class="fas fa-microchip"></i> TPM 2.0</span>
+            <span><i class="fas fa-chart-line"></i> E2EE</span>
+          </div>
+        </div>
+
+        <!-- SIGNUP PANEL (initially hidden) -->
+        <div id="signupPanel" class="form-panel hidden">
+          <div id="signupStatus" class="status-msg hidden"></div>
+          <form id="signupForm">
+            <div class="input-group">
+              <label><i class="fas fa-user-shield"></i> FULL NAME</label>
+              <input
+                type="text"
+                class="input-field"
+                id="signupName"
+                placeholder="Alex Rivera"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label><i class="fas fa-envelope"></i> WORK EMAIL</label>
+              <input
+                type="email"
+                class="input-field"
+                id="signupEmail"
+                placeholder="alex@cyberdefense.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label><i class="fas fa-lock"></i> PASSWORD</label>
+              <input
+                type="password"
+                class="input-field"
+                id="signupPassword"
+                placeholder="min. 8 characters"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label
+                ><i class="fas fa-check-double"></i> CONFIRM PASSWORD</label
+              >
+              <input
+                type="password"
+                class="input-field"
+                id="signupConfirm"
+                placeholder="verify password"
+                required
+              />
+            </div>
+            <div class="checkbox-group">
+              <input type="checkbox" id="termsCheck" />
+              <label
+                >Accept
+                <a href="#" id="termsLink">Enterprise Security Terms</a> &
+                <a href="#" id="privacyLink">Privacy Policy</a></label
+              >
+            </div>
+            <button type="submit" class="auth-btn btn-gradient">
+              <i class="fas fa-shield-alt"></i> Create account
+            </button>
+          </form>
+          <div class="divider">Enterprise SSO</div>
+          <div class="social-row">
+            <div class="social-icon"><i class="fab fa-microsoft"></i></div>
+            <div class="social-icon"><i class="fas fa-id-card"></i></div>
+            <div class="social-icon"><i class="fab fa-github"></i></div>
+          </div>
+          <div class="switch-message">
+            Already enrolled? <button id="switchToLoginBtn">Sign in →</button>
+          </div>
+          <div class="security-meta">
+            <span><i class="fas fa-database"></i> SOC2 Type II</span>
+            <span><i class="fas fa-cloud-arrow-up"></i> FedRAMP Ready</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        <p>
+          SIERRA defense mesh — hardware‑backed identity & encrypted channels.
+          <i class="fas fa-shield-haltered"></i>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        // DOM references
+        const loginPanel = document.getElementById("loginPanel");
+        const signupPanel = document.getElementById("signupPanel");
+        const tabLogin = document.getElementById("tabLoginBtn");
+        const tabSignup = document.getElementById("tabSignupBtn");
+        const switchToSignup = document.getElementById("switchToSignupBtn");
+        const switchToLogin = document.getElementById("switchToLoginBtn");
+        const navSignin = document.getElementById("navSigninBtn");
+        const navSignup = document.getElementById("navSignupBtn");
+        const loginForm = document.getElementById("loginForm");
+        const signupForm = document.getElementById("signupForm");
+        const loginStatusDiv = document.getElementById("loginStatus");
+        const signupStatusDiv = document.getElementById("signupStatus");
+        const termsCheck = document.getElementById("termsCheck");
+        const forgotLink = document.getElementById("forgotPwdLink");
+
+        // Helper: show status message
+        function showMessage(element, text, isError = false) {
+          if (!element) return;
+          element.textContent = text;
+          element.classList.remove("hidden");
+          if (isError) {
+            element.classList.add("error-msg");
+          } else {
+            element.classList.remove("error-msg");
+          }
+          setTimeout(() => {
+            element.classList.add("hidden");
+          }, 4000);
+        }
+
+        // localStorage user store (matching SIERRA security demo)
+        let users =
+          JSON.parse(localStorage.getItem("sierra_secure_users")) || [];
+        function storeUser(email, password, fullname) {
+          if (users.find((u) => u.email === email)) return false;
+          users.push({ email, password, fullname, created: Date.now() });
+          localStorage.setItem("sierra_secure_users", JSON.stringify(users));
+          return true;
+        }
+        function verifyUser(email, password) {
+          return users.find(
+            (u) => u.email === email && u.password === password,
+          );
+        }
+
+        // UI switching
+        function setActiveLogin() {
+          loginPanel.classList.remove("hidden");
+          signupPanel.classList.add("hidden");
+          tabLogin.classList.add("active");
+          tabSignup.classList.remove("active");
+          loginStatusDiv.classList.add("hidden");
+          signupStatusDiv.classList.add("hidden");
+        }
+        function setActiveSignup() {
+          signupPanel.classList.remove("hidden");
+          loginPanel.classList.add("hidden");
+          tabSignup.classList.add("active");
+          tabLogin.classList.remove("active");
+          loginStatusDiv.classList.add("hidden");
+          signupStatusDiv.classList.add("hidden");
+        }
+
+        // LOGIN handler
+        if (loginForm) {
+          loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const email = document.getElementById("loginEmail").value.trim();
+            const pwd = document.getElementById("loginPassword").value;
+            if (!email || !pwd) {
+              showMessage(
+                loginStatusDiv,
+                "Missing credentials — secure authentication required",
+                true,
+              );
+              return;
+            }
+            const user = verifyUser(email, pwd);
+            if (user) {
+              showMessage(
+                loginStatusDiv,
+                `✅ Access granted: ${user.fullname || "operator"}. Session secured.`,
+                false,
+              );
+              loginForm.reset();
+              setTimeout(() => {
+                alert(
+                  `[SIERRA AUTH] Welcome ${user.fullname || email}\nZero-trust token issued. Access to API and defense console active.`,
+                );
+              }, 400);
+            } else {
+              const exists = users.find((u) => u.email === email);
+              if (exists)
+                showMessage(
+                  loginStatusDiv,
+                  "Invalid password — attempt logged",
+                  true,
+                );
+              else
+                showMessage(
+                  loginStatusDiv,
+                  "Identity not found. Register for defense access.",
+                  true,
+                );
+            }
+          });
+        }
+
+        // SIGNUP handler
+        if (signupForm) {
+          signupForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const fullname = document.getElementById("signupName").value.trim();
+            const email = document.getElementById("signupEmail").value.trim();
+            const pwd = document.getElementById("signupPassword").value;
+            const confirmPwd = document.getElementById("signupConfirm").value;
+            if (!fullname || !email || !pwd || !confirmPwd) {
+              showMessage(
+                signupStatusDiv,
+                "All fields required for enrollment",
+                true,
+              );
+              return;
+            }
+            if (pwd.length < 8) {
+              showMessage(
+                signupStatusDiv,
+                "Password must be at least 8 characters (NIST-verified)",
+                true,
+              );
+              return;
+            }
+            if (pwd !== confirmPwd) {
+              showMessage(
+                signupStatusDiv,
+                "Password confirmation mismatch",
+                true,
+              );
+              return;
+            }
+            if (!termsCheck.checked) {
+              showMessage(
+                signupStatusDiv,
+                "Accept Enterprise Security Terms to continue",
+                true,
+              );
+              return;
+            }
+            const success = storeUser(email, pwd, fullname);
+            if (!success) {
+              showMessage(
+                signupStatusDiv,
+                "Email already registered — use sign in",
+                true,
+              );
+              return;
+            }
+            showMessage(
+              signupStatusDiv,
+              "Account created — encrypted vault initialized",
+              false,
+            );
+            signupForm.reset();
+            termsCheck.checked = false;
+            setTimeout(() => {
+              setActiveLogin();
+              showMessage(
+                loginStatusDiv,
+                "New profile ready. Authenticate using your credentials.",
+                false,
+              );
+            }, 1500);
+          });
+        }
+
+        // Event listeners for tabs & switches
+        tabLogin.addEventListener("click", setActiveLogin);
+        tabSignup.addEventListener("click", setActiveSignup);
+        if (switchToSignup)
+          switchToSignup.addEventListener("click", setActiveSignup);
+        if (switchToLogin)
+          switchToLogin.addEventListener("click", setActiveLogin);
+        if (navSignin)
+          navSignin.addEventListener("click", () => {
+            setActiveLogin();
+            window.scrollTo({ top: 120, behavior: "smooth" });
+          });
+        if (navSignup)
+          navSignup.addEventListener("click", () => {
+            setActiveSignup();
+            window.scrollTo({ top: 120, behavior: "smooth" });
+          });
+
+        // Forgot password demo
+        if (forgotLink) {
+          forgotLink.addEventListener("click", (e) => {
+            e.preventDefault();
+            alert(
+              "Recovery workflow: hardware token / backup code. Contact SOC support: soc@sierra.cyber",
+            );
+          });
+        }
+
+        // Social icons demo
+        document.querySelectorAll(".social-icon").forEach((icon) => {
+          icon.addEventListener("click", () => {
+            alert(
+              "Federated SSO: identity bridge ready (SAML / OIDC). Enterprise connector.",
+            );
+          });
+        });
+
+        // Terms & privacy links (demo)
+        const termsLink = document.getElementById("termsLink");
+        const privacyLink = document.getElementById("privacyLink");
+        if (termsLink)
+          termsLink.addEventListener("click", (e) => {
+            e.preventDefault();
+            alert(
+              "SIERRA Enterprise Security Terms: Zero-trust compliance, data processing addendum, and SLA.",
+            );
+          });
+        if (privacyLink)
+          privacyLink.addEventListener("click", (e) => {
+            e.preventDefault();
+            alert(
+              "Privacy Policy: Encrypted telemetry, GDPR & CCPA compliant. No data selling.",
+            );
+          });
+
+        // Add fade-in for auth card (already animated via css)
+        // Prefill example users for demo experience (optional)
+        if (users.length === 0) {
+          // seed a demo user for presentation
+          storeUser("demo@sierra.cyber", "SecurePass123", "Demo SOC Analyst");
+        }
+      })();
+    </script>
+  </body>
+</html>

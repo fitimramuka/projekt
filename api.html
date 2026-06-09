@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>SIERRA | API — Cyber Defense Integration</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --jet-black: #000000;
+        --dark-purple: #4c1d95;
+        --light-purple: #a855f7;
+        --code-bg: #0a0a0f;
+        --border-dim: #1e293b;
+      }
+      body {
+        background-color: var(--jet-black);
+        color: #f8fafc;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .text-gradient {
+        background: linear-gradient(135deg, #a855f7 0%, #4c1d95 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #000000;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4c1d95;
+        border-radius: 10px;
+      }
+      @keyframes fadeInUp {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      @keyframes subtlePulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+      .hover-lift {
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .hover-lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 35px rgba(168, 85, 247, 0.25);
+      }
+      .btn-gradient {
+        background: linear-gradient(135deg, #a855f7 0%, #4c1d95 100%);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border: none;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-gradient::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+      .btn-gradient:hover::before {
+        left: 100%;
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid #334155;
+        color: #cbd5e1;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .btn-outline:hover {
+        border-color: #a855f7;
+        color: white;
+        background: rgba(168, 85, 247, 0.1);
+      }
+      .section-divider {
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(168, 85, 247, 0.2) 50%,
+          transparent 100%
+        );
+        margin: 3rem auto;
+        max-width: 1200px;
+      }
+      .container {
+        max-width: 1280px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+      /* Navbar */
+      .navbar {
+        position: fixed;
+        width: 100%;
+        z-index: 100;
+        padding: 1rem 1.5rem;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+      }
+      .nav-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 2.5rem;
+      }
+      .logo {
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .logo-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        background: var(--light-purple);
+        border-radius: 9999px;
+      }
+      .nav-links {
+        display: none;
+        gap: 2rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: #94a3b8;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover,
+      .nav-links a.active-page {
+        color: white;
+      }
+      .nav-buttons {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .signin-btn {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #94a3b8;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .secure-btn {
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        color: white;
+      }
+      /* Hero */
+      .page-hero {
+        padding-top: 8rem;
+        padding-bottom: 3rem;
+        text-align: center;
+      }
+      .page-hero h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #ffffff 0%, #c084fc 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+      }
+      /* Code block styling */
+      .code-block {
+        background: var(--code-bg);
+        border: 1px solid var(--border-dim);
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8rem;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+        color: #cbd5e1;
+      }
+      .api-endpoint {
+        background: rgba(168, 85, 247, 0.1);
+        border-left: 3px solid #a855f7;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .method {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin-right: 0.75rem;
+      }
+      .method-get {
+        background: #22c55e;
+        color: black;
+      }
+      .method-post {
+        background: #eab308;
+        color: black;
+      }
+      .method-put {
+        background: #3b82f6;
+      }
+      .method-delete {
+        background: #ef4444;
+      }
+      /* Stats grid */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+      .stat-card {
+        padding: 1.5rem;
+        text-align: center;
+        border-radius: 1rem;
+      }
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #a855f7, #c084fc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .feature-grid {
+        display: grid;
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+      .feature-card {
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border-dim);
+        background: rgba(255, 255, 255, 0.02);
+        transition: all 0.3s;
+      }
+      .feature-card i {
+        font-size: 1.8rem;
+        color: #a855f7;
+        margin-bottom: 1rem;
+      }
+      .feature-card h3 {
+        margin-bottom: 0.5rem;
+      }
+      .feature-card p {
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+      footer {
+        padding: 3rem 1.5rem;
+        border-top: 1px solid #0f172a;
+        margin-top: 2rem;
+      }
+      .footer-grid {
+        display: grid;
+        gap: 2rem;
+      }
+      .footer-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #94a3b8;
+        margin-bottom: 1rem;
+      }
+      .footer-links a {
+        display: block;
+        color: #64748b;
+        text-decoration: none;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+      }
+      .footer-links a:hover {
+        color: #cbd5e1;
+      }
+      .social-icons {
+        display: flex;
+        gap: 1rem;
+      }
+      .social-icons a {
+        color: #64748b;
+        font-size: 1.25rem;
+      }
+      .copyright {
+        text-align: center;
+        padding-top: 2rem;
+        border-top: 1px solid #0f172a;
+        font-size: 0.75rem;
+        color: #475569;
+      }
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+        .stats-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .feature-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .two-col-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 2rem;
+        }
+        .footer-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .page-hero h1 {
+          font-size: 4rem;
+        }
+      }
+      @media (max-width: 767px) {
+        .two-col-grid {
+          display: flex;
+          flex-direction: column;
+          gap: 2rem;
+        }
+      }
+      .badge {
+        display: inline-block;
+        background: rgba(168, 85, 247, 0.15);
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .mt-4 {
+        margin-top: 1rem;
+      }
+      .mb-4 {
+        margin-bottom: 1.5rem;
+      }
+
+      @media (max-width: 767px) {
+        .navbar {
+          padding: 1rem 1rem;
+        }
+        .nav-inner {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 1rem;
+        }
+        .logo-area {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+        .nav-links {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.5rem;
+          width: 100%;
+          margin: 0;
+        }
+        .nav-links a {
+          width: auto;
+          padding: 0.45rem 0.75rem;
+          font-size: 0.95rem;
+        }
+        .nav-buttons {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.5rem;
+          width: 100%;
+        }
+        .btn-gradient,
+        .signin-btn,
+        .secure-btn {
+          flex: 1 1 calc(50% - 0.5rem);
+          min-width: 130px;
+          width: auto;
+          font-size: 0.95rem;
+        }
+        .page-hero,
+        .section,
+        footer,
+        .container {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+        .button-group {
+          flex-direction: column;
+          gap: 1rem;
+        }
+        .feature-grid,
+        .footer-grid,
+        .two-col-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .two-col-grid {
+          display: flex;
+          flex-direction: column;
+        }
+        .section-title h2,
+        .page-hero h1 {
+          font-size: 2.25rem;
+        }
+        .footer-links {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        .social-icons {
+          justify-content: flex-start;
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="logo-area">
+          <div class="logo">
+            <div class="logo-dot subtle-pulse"></div>
+            SIERRA
+          </div>
+          <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="security.html">Security</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="contact.html">Contact</a>
+            <a href="#" class="active-page" style="color: white">API</a>
+          </div>
+        </div>
+        <div class="nav-buttons">
+          <button class="signin-btn">Sign In</button>
+          <button class="secure-btn btn-gradient">Start Securing</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge"
+          ><i class="fas fa-code"></i> RESTful API • GraphQL • Webhooks</span
+        >
+        <h1>Programmable <span class="text-gradient">Cyber Defense</span></h1>
+        <p style="color: #94a3b8; max-width: 600px; margin: 1rem auto 0">
+          Integrate SIERRA's threat intelligence, real-time monitoring, and
+          automated response into your security stack.
+        </p>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- API Stats -->
+      <div class="stats-grid">
+        <div class="stat-card glass">
+          <div class="stat-value">&lt;12ms</div>
+          <div style="color: #94a3b8; font-size: 0.85rem">
+            Avg. Response Time
+          </div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-value">99.99%</div>
+          <div style="color: #94a3b8; font-size: 0.85rem">Uptime SLA</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-value">85k+</div>
+          <div style="color: #94a3b8; font-size: 0.85rem">
+            Requests/sec Peak
+          </div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-value">256-bit</div>
+          <div style="color: #94a3b8; font-size: 0.85rem">
+            TLS 1.3 Encryption
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Cards -->
+      <div class="feature-grid">
+        <div class="feature-card hover-lift">
+          <i class="fas fa-shield-alt"></i>
+          <h3>Threat Intelligence API</h3>
+          <p>
+            Query IoCs, threat scores, and real-time reputation data across
+            400M+ global sensors.
+          </p>
+        </div>
+        <div class="feature-card hover-lift">
+          <i class="fas fa-bell"></i>
+          <h3>Real-time Webhooks</h3>
+          <p>
+            Stream security events, alerts, and incident data directly to your
+            SIEM or SOAR.
+          </p>
+        </div>
+        <div class="feature-card hover-lift">
+          <i class="fas fa-robot"></i>
+          <h3>Automated Response</h3>
+          <p>
+            Trigger quarantine, block IPs, or rotate credentials via API-driven
+            playbooks.
+          </p>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- API Endpoints Documentation -->
+      <h2 class="mb-4" style="font-size: 1.8rem">
+        API <span class="text-gradient">Endpoints</span>
+      </h2>
+      <p style="color: #94a3b8; margin-bottom: 2rem">
+        Base URL:
+        <span
+          class="mono"
+          style="
+            background: #0a0a0f;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+          "
+          >https://api.sierra.cyber/v1</span
+        >
+      </p>
+
+      <div class="two-col-grid">
+        <div>
+          <div class="api-endpoint">
+            <span class="method method-get">GET</span>
+            <span class="mono" style="color: #cbd5e1">/threats/indicators</span>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Retrieve threat intelligence indicators (IoCs) with risk scoring.
+            </p>
+          </div>
+          <div class="api-endpoint">
+            <span class="method method-post">POST</span>
+            <span class="mono" style="color: #cbd5e1">/events/ingest</span>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Ingest security events, logs, and telemetry for real-time
+              analysis.
+            </p>
+          </div>
+          <div class="api-endpoint">
+            <span class="method method-get">GET</span>
+            <span class="mono" style="color: #cbd5e1">/assets/{id}/risk</span>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Fetch asset-specific risk posture and vulnerability summary.
+            </p>
+          </div>
+          <div class="api-endpoint">
+            <span class="method method-put">PUT</span>
+            <span class="mono" style="color: #cbd5e1"
+              >/policies/zero-trust</span
+            >
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Update zero-trust network policies programmatically.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="api-endpoint">
+            <span class="method method-post">POST</span>
+            <span class="mono" style="color: #cbd5e1">/respond/block</span>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Automated threat containment — block IPs, domains, or hashes.
+            </p>
+          </div>
+          <div class="api-endpoint">
+            <span class="method method-get">GET</span>
+            <span class="mono" style="color: #cbd5e1"
+              >/analytics/attack-surface</span
+            >
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Retrieve real-time attack surface metrics and exposure analytics.
+            </p>
+          </div>
+          <div class="api-endpoint">
+            <span class="method method-get">GET</span>
+            <span class="mono" style="color: #cbd5e1">/incidents/{id}</span>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Fetch detailed incident data, timeline, and remediation steps.
+            </p>
+          </div>
+          <div class="api-endpoint">
+            <span class="method method-delete">DELETE</span>
+            <span class="mono" style="color: #cbd5e1">/alerts/{id}/ack</span>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem">
+              Acknowledge and close security alerts via API.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Example -->
+      <div
+        class="glass"
+        style="border-radius: 1rem; padding: 1.5rem; margin: 2rem 0"
+      >
+        <div class="mono" style="color: #a855f7; margin-bottom: 1rem">
+          <i class="fas fa-terminal"></i> cURL Example — Threat Query
+        </div>
+        <div class="code-block">
+          curl -X GET
+          "https://api.sierra.cyber/v1/threats/indicators?type=ip&limit=10" \<br />
+          &nbsp;&nbsp;-H "Authorization: Bearer YOUR_API_KEY" \<br />
+          &nbsp;&nbsp;-H "X-Sierra-Tenant: your-tenant-id"<br />
+          <br />
+          // Response:<br />
+          {<br />
+          &nbsp;&nbsp;"status": "success",<br />
+          &nbsp;&nbsp;"data": [<br />
+          &nbsp;&nbsp;&nbsp;&nbsp;{ "indicator": "185.142.53.xxx", "risk_score":
+          92, "category": "c2_server" },<br />
+          &nbsp;&nbsp;&nbsp;&nbsp;{ "indicator": "malware.example.com",
+          "risk_score": 98, "category": "phishing" }<br />
+          &nbsp;&nbsp;],<br />
+          &nbsp;&nbsp;"metadata": { "response_time_ms": 8 }<br />
+          }
+        </div>
+      </div>
+
+      <!-- Authentication & SDKs -->
+      <div class="two-col-grid" style="margin: 2rem 0">
+        <div class="glass" style="padding: 1.5rem; border-radius: 1rem">
+          <i class="fas fa-key" style="font-size: 1.8rem; color: #a855f7"></i>
+          <h3 style="margin: 0.75rem 0">Authentication</h3>
+          <p style="color: #94a3b8">
+            API keys, OAuth2, and mutual TLS (mTLS) for high-security
+            environments. All requests must be signed with HMAC-SHA256.
+          </p>
+          <div class="code-block" style="margin-top: 1rem; font-size: 0.7rem">
+            # Generate API key from SIERRA Console<br />
+            export SIERRA_API_KEY="sk_live_xxxxxxxx"<br />
+            export SIERRA_TENANT="tenant_uuid"
+          </div>
+        </div>
+        <div class="glass" style="padding: 1.5rem; border-radius: 1rem">
+          <i
+            class="fab fa-github"
+            style="font-size: 1.8rem; color: #a855f7"
+          ></i>
+          <h3 style="margin: 0.75rem 0">SDKs & Libraries</h3>
+          <p style="color: #94a3b8">
+            Official libraries for Python, Go, JavaScript, and Terraform
+            provider.
+          </p>
+          <div
+            style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap"
+          >
+            <span class="badge"><i class="fab fa-python"></i> PyPI</span>
+            <span class="badge"><i class="fab fa-golang"></i> Go module</span>
+            <span class="badge"><i class="fab fa-js"></i> NPM</span>
+            <span class="badge"><i class="fas fa-infinity"></i> Terraform</span>
+          </div>
+          <button
+            class="btn-outline"
+            style="
+              margin-top: 1rem;
+              padding: 0.5rem 1rem;
+              border-radius: 0.5rem;
+            "
+          >
+            View Documentation →
+          </button>
+        </div>
+      </div>
+
+      <!-- Rate Limits & Webhooks -->
+      <div class="section-divider"></div>
+
+      <div class="two-col-grid">
+        <div>
+          <h3><i class="fas fa-tachometer-alt"></i> Rate Limits</h3>
+          <ul class="check-list" style="list-style: none; margin-top: 1rem">
+            <li style="margin-bottom: 0.75rem">
+              <i class="fas fa-check-circle" style="color: #a855f7"></i> Free
+              tier: 1,000 req/min
+            </li>
+            <li style="margin-bottom: 0.75rem">
+              <i class="fas fa-check-circle" style="color: #a855f7"></i> Pro:
+              10,000 req/min
+            </li>
+            <li style="margin-bottom: 0.75rem">
+              <i class="fas fa-check-circle" style="color: #a855f7"></i>
+              Enterprise: Custom (unlimited burst)
+            </li>
+            <li>
+              <i class="fas fa-check-circle" style="color: #a855f7"></i>
+              Headers: X-RateLimit-Limit, X-RateLimit-Remaining
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3><i class="fas fa-broadcast-tower"></i> Webhooks</h3>
+          <p style="color: #94a3b8; margin: 0.5rem 0 1rem">
+            Receive real-time security alerts, threat updates, and incident
+            notifications via HTTP/S endpoints.
+          </p>
+          <div class="code-block" style="font-size: 0.75rem">
+            POST /webhook/endpoint<br />
+            {<br />
+            &nbsp;&nbsp;"event_type": "threat_detected",<br />
+            &nbsp;&nbsp;"severity": "critical",<br />
+            &nbsp;&nbsp;"timestamp": "2026-06-08T10:00:00Z",<br />
+            &nbsp;&nbsp;"data": { "indicator": "malicious_ip", "asset":
+            "prod-web-01" }<br />
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Developer Portal CTA -->
+      <div
+        class="glass"
+        style="
+          border-radius: 1.5rem;
+          padding: 2rem;
+          text-align: center;
+          margin: 3rem 0;
+        "
+      >
+        <i class="fas fa-rocket" style="font-size: 2.5rem; color: #a855f7"></i>
+        <h3 style="margin: 1rem 0">Start building with SIERRA API</h3>
+        <p style="color: #94a3b8; max-width: 500px; margin: 0 auto 1.5rem">
+          Get your API key instantly and explore interactive API docs with live
+          test environment.
+        </p>
+        <div
+          style="
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+          "
+        >
+          <button class="btn-gradient" style="padding: 0.75rem 2rem">
+            Get API Keys →
+          </button>
+          <button class="btn-outline" style="padding: 0.75rem 2rem">
+            Explore API Console
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <div class="logo" style="margin-bottom: 1rem">
+              <div class="logo-dot"></div>
+              SIERRA
+            </div>
+            <p>
+              Enterprise-grade cyber defense infrastructure for modern
+              organizations.
+            </p>
+          </div>
+          <div class="footer-col">
+            <div class="footer-title">Product</div>
+            <div class="footer-links">
+              <a href="#">Features</a><a href="#">Security</a
+              ><a href="#">API Documentation</a><a href="#">Pricing</a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <div class="footer-title">Company</div>
+            <div class="footer-links">
+              <a href="#">About</a><a href="#">Careers</a><a href="#">Legal</a
+              ><a href="#">Contact</a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <div class="footer-title">Connect</div>
+            <div class="social-icons">
+              <a href="#"><i class="fab fa-twitter"></i></a>
+              <a href="#"><i class="fab fa-linkedin"></i></a>
+              <a href="#"><i class="fab fa-github"></i></a>
+              <a href="#"><i class="fab fa-discord"></i></a>
+            </div>
+          </div>
+        </div>
+        <div class="copyright">
+          <p>© 2026 SIERRA Cyber Defense Systems. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        // Intersection Observer for fade-in
+        const observerOptions = {
+          threshold: 0.1,
+          rootMargin: "0px 0px -30px 0px",
+        };
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.style.opacity = "1";
+              entry.target.style.transform = "translateY(0)";
+            }
+          });
+        }, observerOptions);
+
+        document
+          .querySelectorAll(
+            ".stat-card, .feature-card, .api-endpoint, .glass, .two-col-grid > div",
+          )
+          .forEach((el) => {
+            if (!el.classList.contains("no-animate")) {
+              el.style.opacity = "0";
+              el.style.transform = "translateY(20px)";
+              el.style.transition = "all 0.6s ease-out";
+              observer.observe(el);
+            }
+          });
+
+        // Button interactions
+        const signinBtn = document.querySelector(".signin-btn");
+        if (signinBtn)
+          signinBtn.addEventListener(
+            "click",
+            () => (window.location.href = "login.html"),
+          );
+
+        const startBtn = document.querySelector(".secure-btn");
+        if (startBtn)
+          startBtn.addEventListener(
+            "click",
+            () => (window.location.href = "pricing.html"),
+          );
+
+        const apiKeyBtn = document.querySelector(".btn-gradient");
+        if (apiKeyBtn && apiKeyBtn.innerText.includes("Get API Keys")) {
+          apiKeyBtn.addEventListener("click", () =>
+            alert(
+              "API key generation portal. Verify your identity to access production keys.",
+            ),
+          );
+        }
+
+        const consoleBtn = document.querySelector(".btn-outline");
+        if (consoleBtn && consoleBtn.innerText.includes("API Console")) {
+          consoleBtn.addEventListener("click", () =>
+            alert(
+              "Interactive API Console — try endpoints with live sandbox environment.",
+            ),
+          );
+        }
+      })();
+    </script>
+  </body>
+</html>
